@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVtag — VisuoTactile Marker for High-Accuracy Pose Estimation</title>
+<meta name="description" content="TVtag is a low-cost, 3D-printable visuotactile fiducial marker that fuses an ArUco marker with a quasi-De Bruijn tactile dot pattern, enabling 0.4 mm / 1.7° in-hand pose estimation and closed-loop insertion under occlusion. IEEE RA-L 2026.">
+<meta property="og:title" content="TVtag: VisuoTactile Marker for High-Accuracy Pose Estimation for Robotic Manipulation">
+<meta property="og:description" content="A 3D-printable marker that lets one surface be seen by a camera and felt by a tactile sensor — 0.4 mm and 1.7° in-hand pose, 57.5% success on 0.2–0.5 mm clearance insertion.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/fig1.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232A41C9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='8' r='2.1'/%3E%3Ccircle cx='16' cy='6.5' r='2.1'/%3E%3Ccircle cx='24' cy='8.5' r='2.1'/%3E%3Ccircle cx='7' cy='16' r='2.1'/%3E%3Ccircle cx='16' cy='16' r='2.1'/%3E%3Ccircle cx='25' cy='15.5' r='2.1'/%3E%3Ccircle cx='8.5' cy='24' r='2.1'/%3E%3Ccircle cx='16' cy='25.5' r='2.1'/%3E%3Ccircle cx='24' cy='24' r='2.1'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f3">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="TVtag — home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <g fill="currentColor">
+          <circle cx="8" cy="8" r="2.1"/><circle cx="16" cy="6.5" r="2.1"/><circle cx="24" cy="8.5" r="2.1"/>
+          <circle cx="7" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/><circle cx="25" cy="15.5" r="2.1"/>
+          <circle cx="8.5" cy="24" r="2.1"/><circle cx="16" cy="25.5" r="2.1"/><circle cx="24" cy="24" r="2.1"/>
+        </g>
+      </svg>
+      <span>TVtag</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#cite">BibTeX</a>
+    </nav>
+    <a class="nav-cta" href="https://doi.org/10.1109/LRA.2026.3759907" target="_blank" rel="noopener">Paper</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="venue"><span class="venue-dot"></span> IEEE Robotics and Automation Letters · 2026 &nbsp;·&nbsp; Early access</p>
+      <h1>TVtag: VisuoTactile Marker for High-Accuracy Pose Estimation for Robotic Manipulation</h1>
+      <p class="authors">
+        Jiaming&nbsp;Jiang<sup>1,2,∗</sup>,
+        Meng&nbsp;Wang<sup>2,∗</sup>,
+        Yuzhe&nbsp;Huang<sup>3,∗</sup>,
+        Xinyuan&nbsp;Qian<sup>5</sup>,
+        Jianhang&nbsp;Zhang<sup>4</sup>,
+        Chenxi&nbsp;Xiao<sup>1,†</sup>,
+        Ziyuan&nbsp;Jiao<sup>3,†</sup>,
+        Wanlin&nbsp;Li<sup>2,†</sup>
+      </p>
+      <p class="affiliations">
+        <span class="aff"><sup>1</sup>ShanghaiTech University</span>
+        <span class="aff"><sup>2</sup>State Key Laboratory of General Artificial Intelligence, BIGAI</span>
+        <span class="aff"><sup>3</sup>Beihang University</span>
+        <span class="aff"><sup>4</sup>Beijing Jiaotong University</span>
+        <span class="aff"><sup>5</sup>University of Science and Technology Beijing</span>
+      </p>
+      <p class="author-notes"><sup>∗</sup>Equal contribution &nbsp;·&nbsp; <sup>†</sup>Corresponding authors</p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://doi.org/10.1109/LRA.2026.3759907" target="_blank" rel="noopener">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2h8l4 4v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="#cite">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6V3.5h10.5V14H14" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="6" width="10.5" height="10.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          Cite
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="teaser">
+    <div class="wrap">
+      <figure class="teaser-card reveal">
+        <div class="video-shell">
+          <video id="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg" src="assets/video/hero.mp4"></video>
+          <button class="sound-toggle" type="button" aria-label="Unmute demo video" aria-pressed="false">
+            <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l4 5m0-5l-4 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.6a5 5 0 010 6.8M18.6 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+          <div class="video-badge"><span class="live-dot"></span> Live demo</div>
+        </div>
+        <figcaption>
+          <strong>Grasp, feel, insert.</strong> The camera fixes the approach pose from the ArUco code; once the gripper occludes the tag, the GelSight stream keeps localizing the dot lattice and closes the loop through 0.2–0.5&nbsp;mm clearance.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Key results">
+    <div class="wrap stats-grid">
+      <div class="stat reveal">
+        <span class="stat-num">0.4<small>mm</small></span>
+        <span class="stat-label">mean tactile translation error</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-num">1.7<small>°</small></span>
+        <span class="stat-label">mean tactile rotation error</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-num">57.5<small>%</small></span>
+        <span class="stat-label">insertion success across four shapes (46/80)</span>
+      </div>
+      <div class="stat reveal">
+        <span class="stat-num accent">+21.1<small>%</small></span>
+        <span class="stat-label">relative gain over the strongest tactile-marker baseline</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">01 — Overview</p>
+        <h2>One surface, two senses</h2>
+        <p class="lede">
+          A grasped object is exactly where vision stops working. TVtag puts a visual fiducial and a tactile
+          code on the same few square centimeters of surface, so pose estimation can switch modalities the moment
+          the hand closes — without a second marker, extra training data, or a clean look at the part.
+        </p>
+      </header>
+
+      <div class="overview-body">
+        <div class="prose reveal">
+          <p>
+            The tag is a standard <strong>ArUco marker</strong> with a <strong>quasi-De Bruijn dot matrix</strong> superimposed on it.
+            A monocular camera reads the ArUco code for a coarse 6D pose before grasping; a vision-based tactile
+            sensor reads the dots afterwards, recovering the exact in-hand position and orientation from a local
+            contact patch. Both layers are generated from one parameter set and printed as two interlocking
+            STL parts on a single-material 3D printer.
+          </p>
+          <p>
+            Because the tactile layer encodes <em>absolute</em> position rather than frame-to-frame motion, the estimate
+            does not drift when the object slips, when contact is re-established, or when only a corner of the
+            tag is visible. Each frame is decoded independently — a 3×3 window of dots is enough.
+          </p>
+        </div>
+
+        <figure class="figure zoomable reveal" data-full="assets/img/fig1.webp">
+          <img src="assets/img/fig1.webp" width="1300" height="893" alt="TVtag structure: an ArUco marker with tactile dots, two 3D-printed parts pressed together, and a dual-mode localization diagram showing visual and tactile precision.">
+          <figcaption>
+            <span class="fig-label">Fig. 1</span>
+            (a) Two printed parts — a black stencil and a white base plate — press-fit into one tag.
+            (b) The same tag is localized visually before grasping (~1.7&nbsp;mm, ~1.5°) and tactilely after grasping (~0.4&nbsp;mm, ~1.7°).
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="method">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">02 — Method</p>
+        <h2>Design once, decode anywhere, correct in the loop</h2>
+      </header>
+
+      <div class="steps">
+        <article class="step reveal">
+          <span class="step-num">01</span>
+          <h3>Fuse &amp; print</h3>
+          <p>
+            A web interface takes the cell count and tag ID, generates the ArUco pattern and the matching dot
+            matrix, and exports two STLs. Dots sit at <span class="mono">L/12</span> from their lattice points and are
+            printed as raised bumps — cheap to make, and measurably better to grip.
+          </p>
+          <p class="step-note">Static friction: 0.65 → 1.39 with raised dots</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num">02</span>
+          <h3>Sense &amp; decode</h3>
+          <p>
+            Depth from the tactile sensor is binarized into dot centroids, aligned to the lattice by a
+            torus-aware search over rotations, then decoded under all four cardinal orientations.
+            A valid 3×3 window returns the absolute <span class="mono">(X, Y)</span> and the sensor orientation.
+          </p>
+          <p class="step-note">Decoding &lt; 3 ms/frame · 18.8 FPS end-to-end</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num">03</span>
+          <h3>Grasp &amp; correct</h3>
+          <p>
+            Visual pose seeds the grasp. After contact, the tactile estimate of <span class="mono">(x, y, θ)</span> updates the
+            tag pose in the robot frame on every frame, and the TCP command is recomputed as
+            <span class="formula">T<sub>tcp</sub> = T<sub>target</sub> · T<sub>vt</sub><sup>−1</sup></span>.
+          </p>
+          <p class="step-note">Re-aligns after slip, up to 5 retries per trial</p>
+        </article>
+      </div>
+
+      <figure class="figure zoomable reveal" data-full="assets/img/fig2.webp">
+        <img src="assets/img/fig2.webp" width="1800" height="1044" loading="lazy" alt="System architecture: (a) marker generation and assembly, (b) in-hand tactile localization pipeline, (c) closed-loop operation procedure.">
+        <figcaption>
+          <span class="fig-label">Fig. 2</span>
+          System architecture. (a) Pattern generation, dual-STL export, printing and press-fit assembly.
+          (b) Tactile depth → binary dots → lattice alignment → absolute decode. (c) Vision for approach, touch for insertion.
+        </figcaption>
+      </figure>
+
+      <div class="encoding">
+        <div class="encoding-copy reveal">
+          <p class="eyebrow">The codec</p>
+          <h3>A 3×3 window is all it takes</h3>
+          <p>
+            Each dot encodes one of four states — <span class="mono">N/E/S/W</span> — through the direction of its offset from
+            the lattice. The four states split into two binary channels, and each channel is a quasi-De Bruijn
+            construction: a Main Number Sequence that identifies a column's phase, and a Secondary Number
+            Sequence that encodes how phases shift between adjacent columns.
+          </p>
+          <ul class="checks checks-two">
+            <li><strong>Compact.</strong> Order-3 construction decodes from a 3×3 window, so small contact regions suffice.</li>
+            <li><strong>Rotation-unambiguous.</strong> No valid window matches a cardinal rotation of another, so a 90° ambiguity cannot silently decode to the wrong place.</li>
+            <li><strong>Error-detecting.</strong> All valid windows sit at Hamming distance ≥ 2, so a single mis-detected dot yields an invalid decode instead of a wrong pose.</li>
+            <li><strong>Robust.</strong> &gt;99% decode success given sufficient contact; partial contact and moderate shear are tolerated.</li>
+          </ul>
+        </div>
+        <figure class="figure zoomable reveal" data-full="assets/img/fig3.webp">
+          <img src="assets/img/fig3.webp" width="1800" height="422" loading="lazy" alt="Encoding diagram: dot states mapped to X-bit and Y-bit matrices, with quasi-De Bruijn MNS and SNS sequences decoding a 3x3 window to a column index.">
+          <figcaption>
+            <span class="fig-label">Fig. 3</span>
+            Encoding principle: four dot states, two binary channels, MNS + SNS decoding.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="results">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">03 — Results</p>
+        <h2>Sub-millimeter in hand, 57.5% through the hole</h2>
+        <p class="lede">
+          Evaluated with a Franka Research 3 and a GelSight Mini on transparent pegs and a transparent acrylic
+          plate, with 0.2–0.5&nbsp;mm clearance — a regime where vision alone has essentially no margin for error.
+        </p>
+      </header>
+
+      <div class="result-cards">
+        <article class="card reveal">
+          <header class="card-head">
+            <h3>Visual localization</h3>
+            <span class="tag">pre-grasp</span>
+          </header>
+          <p class="card-lede">Comparable to a conventional printed ArUco marker — the tactile layer costs almost nothing in visual accuracy.</p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Tag size</th><th>X</th><th>Y</th><th>Z</th><th>Rot.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3.0 cm</td><td>0.52</td><td>0.51</td><td>1.22</td><td>1.52</td></tr>
+              <tr><td>3.5 cm</td><td>0.56</td><td>0.58</td><td>1.56</td><td>1.45</td></tr>
+              <tr><td>4.0 cm</td><td>0.57</td><td>0.57</td><td>1.57</td><td>1.44</td></tr>
+              <tr><td>4.5 cm</td><td>0.66</td><td>0.68</td><td>1.60</td><td>1.48</td></tr>
+              <tr><td>5.0 cm</td><td>0.66</td><td>0.67</td><td>1.62</td><td>1.51</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Mean</td><td colspan="3">1.7 mm</td><td>1.5°</td></tr>
+            </tfoot>
+          </table>
+          <p class="table-note">Translation error in mm, rotation error in degrees.</p>
+        </article>
+
+        <article class="card card-accent reveal">
+          <header class="card-head">
+            <h3>Tactile localization</h3>
+            <span class="tag tag-accent">post-grasp</span>
+          </header>
+          <p class="card-lede">Across five tag sizes, 1&nbsp;cm translation range, 40° rotation range, 10 trials per pose at 3&nbsp;N.</p>
+          <table class="data-table">
+            <thead>
+              <tr><th>Tag size</th><th>X</th><th>Y</th><th>Rot.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3.0 cm</td><td>0.34</td><td>0.31</td><td>2.08</td></tr>
+              <tr><td>3.5 cm</td><td>0.36</td><td>0.25</td><td>0.95</td></tr>
+              <tr><td>4.0 cm</td><td>0.28</td><td>0.24</td><td>1.44</td></tr>
+              <tr><td>4.5 cm</td><td>0.32</td><td>0.36</td><td>2.15</td></tr>
+              <tr><td>5.0 cm</td><td>0.25</td><td>0.29</td><td>2.02</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Mean</td><td colspan="2">0.4 mm</td><td>1.7°</td></tr>
+            </tfoot>
+          </table>
+          <p class="table-note">Relative displacement error against the motion-platform ground truth.</p>
+        </article>
+      </div>
+
+      <figure class="figure figure-narrow zoomable reveal" data-full="assets/img/fig4.webp">
+        <img src="assets/img/fig4.webp" width="1281" height="1014" loading="lazy" alt="Experimental setup: a Franka Research 3 arm with a GelSight Mini tactile sensor above a transparent acrylic plate with four hole shapes, with TVtag-marked transparent pegs.">
+        <figcaption>
+          <span class="fig-label">Fig. 4</span>
+          Experimental setup. Transparent pegs tagged with TVtag are inserted into a transparent acrylic
+          plate; only the tagged region becomes locally opaque, so vision alone has little to work with.
+        </figcaption>
+      </figure>
+
+      <div class="insertion reveal">
+        <header class="subsection-head">
+          <div>
+            <h3>Insertion success rate</h3>
+            <p>20 trials per shape. Same objects, same clearance, same robot — only the perception stack changes.</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span>0%</span><span class="legend-bar"></span><span>100%</span>
+          </div>
+        </header>
+
+        <div class="table-scroll">
+          <table class="heat-table">
+            <thead>
+              <tr>
+                <th class="method-col">Method</th>
+                <th class="input-col">Input</th>
+                <th>Mini Circle</th>
+                <th>Circle</th>
+                <th>Cuboid</th>
+                <th>Hexahedron</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="method-col">NormalFlow</td>
+                <td class="input-col"><span class="input-pill">RGB-I + T</span></td>
+                <td class="heat" style="--r:.35">7/20</td>
+                <td class="heat" style="--r:.50">10/20</td>
+                <td class="heat" style="--r:.30">6/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="overall">31.3%</td>
+              </tr>
+              <tr>
+                <td class="method-col">TacTape</td>
+                <td class="input-col"><span class="input-pill">RGB-I + T + P</span></td>
+                <td class="heat" style="--r:.50">10/20</td>
+                <td class="heat" style="--r:.60">12/20</td>
+                <td class="heat" style="--r:.50">10/20</td>
+                <td class="heat" style="--r:.30">6/20</td>
+                <td class="overall">47.5%</td>
+              </tr>
+              <tr>
+                <td class="method-col">FoundationPose</td>
+                <td class="input-col"><span class="input-pill">RGB-D</span></td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="heat" style="--r:.15">3/20</td>
+                <td class="heat" style="--r:.20">4/20</td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="overall">8.8%</td>
+              </tr>
+              <tr>
+                <td class="method-col">ACT <span class="muted">w/o tactile</span></td>
+                <td class="input-col"><span class="input-pill">RGB</span></td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="overall">5.0%</td>
+              </tr>
+              <tr>
+                <td class="method-col">ACT <span class="muted">w/ tactile</span></td>
+                <td class="input-col"><span class="input-pill">RGB + T</span></td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="overall">5.0%</td>
+              </tr>
+              <tr>
+                <td class="method-col">DP <span class="muted">w/o tactile</span></td>
+                <td class="input-col"><span class="input-pill">RGB</span></td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="overall">5.0%</td>
+              </tr>
+              <tr>
+                <td class="method-col">DP <span class="muted">w/ tactile</span></td>
+                <td class="input-col"><span class="input-pill">RGB + T</span></td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="heat" style="--r:.15">3/20</td>
+                <td class="heat" style="--r:.10">2/20</td>
+                <td class="heat" style="--r:.00">0/20</td>
+                <td class="overall">6.3%</td>
+              </tr>
+              <tr class="ours-row">
+                <td class="method-col">TVtag <span class="ours-badge">Ours</span></td>
+                <td class="input-col"><span class="input-pill pill-ours">RGB-I + T</span></td>
+                <td class="heat" style="--r:.55">11/20</td>
+                <td class="heat" style="--r:.75">15/20</td>
+                <td class="heat" style="--r:.65">13/20</td>
+                <td class="heat" style="--r:.35">7/20</td>
+                <td class="overall overall-ours">57.5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-hint" aria-hidden="true">Swipe horizontally for all four shapes →</p>
+        <p class="table-note">
+          RGB-I: RGB-based localization · T: tactile input · P: grasp-pose prior. TVtag wins on every shape, including
+          against TacTape, which is given an extra grasp-pose prior.
+        </p>
+      </div>
+
+      <div class="ablation-grid">
+        <article class="card reveal">
+          <header class="card-head">
+            <h3>Ablation</h3>
+            <span class="tag">modalities</span>
+          </header>
+          <table class="data-table">
+            <thead>
+              <tr><th>Shape</th><th>w/o visual</th><th>w/o tactile</th><th>Full</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mini Circle</td><td>10/20</td><td>0/20</td><td><strong>11/20</strong></td></tr>
+              <tr><td>Circle</td><td>13/20</td><td>2/20</td><td><strong>15/20</strong></td></tr>
+              <tr><td>Cuboid</td><td>11/20</td><td>0/20</td><td><strong>13/20</strong></td></tr>
+              <tr><td>Hexahedron</td><td>5/20</td><td>0/20</td><td><strong>7/20</strong></td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Overall</td><td>48.75%</td><td>2.5%</td><td>57.5%</td></tr>
+            </tfoot>
+          </table>
+        </article>
+
+        <div class="findings reveal">
+          <h3>What the ablation says</h3>
+          <ul class="checks">
+            <li>
+              <strong>Touch is not optional.</strong> Open-loop insertion collapses to 0/20 on three of four shapes:
+              the gripper hides the part and 0.2–0.5&nbsp;mm clearance leaves nothing to spare.
+            </li>
+            <li>
+              <strong>Vision buys operating range.</strong> Tactile-only drops to 48.75% from perturbed starts of
+              1–1.5&nbsp;cm and 5–15°, but reaches 66.25% when initialized within 0.8&nbsp;mm and 1°. Vision's job is to put
+              the object inside tactile localization's basin, and it does so without extra training.
+            </li>
+            <li>
+              <strong>Together, they cover all four shapes</strong> — including the hexahedron, where every baseline
+              and both ablations fall far behind.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="figure figure-narrow zoomable reveal" data-full="assets/img/fig5.webp">
+        <img src="assets/img/fig5.webp" width="1281" height="1082" loading="lazy" alt="Four-panel insertion sequence: camera estimates grasp pose, then during insertion the tactile sensor refines the pose of the held peg.">
+        <figcaption>
+          <span class="fig-label">Fig. 5</span>
+          Insertion sequence. (a)–(b) Vision sets the grasp pose and coarse alignment; (c)–(d) tactile feedback
+          corrects residual error online while the object is occluded.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="cite">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="eyebrow">04 — Citation</p>
+        <h2>Cite TVtag</h2>
+      </header>
+      <div class="bib-card reveal">
+        <pre id="bibtex"><code>@article{jiang2026tvtag,
+  title   = {{TVtag}: {V}isuo{T}actile Marker for
+             High-Accuracy Pose Estimation for
+             Robotic Manipulation},
+  author  = {Jiang, Jiaming and Wang, Meng and
+             Huang, Yuzhe and Qian, Xinyuan and
+             Zhang, Jianhang and Xiao, Chenxi and
+             Jiao, Ziyuan and Li, Wanlin},
+  journal = {IEEE Robotics and Automation
+             Letters},
+  year    = {2026},
+  note    = {Early access},
+  doi     = {10.1109/LRA.2026.3759907}
+}</code></pre>
+        <button class="copy-btn" type="button" data-copy-bib>Copy BibTeX</button>
+        <span class="copy-toast" role="status" aria-live="polite"></span>
+      </div>
+      <p class="cite-note">Early access version; volume, issue and pages will be filled in once the final issue is assigned.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">TVtag</p>
+      <p class="footer-note">IEEE Robotics and Automation Letters, 2026 · DOI 10.1109/LRA.2026.3759907</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://doi.org/10.1109/LRA.2026.3759907" target="_blank" rel="noopener">Paper</a>
+      <a href="#cite">BibTeX</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" type="button" aria-label="Close image">×</button>
+  <img alt="">
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
